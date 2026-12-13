@@ -1,0 +1,26 @@
+---
+name: principle-fix-root-causes
+description: "Apply when debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate."
+disable-model-invocation: true
+triggers: ["/pstack:principle-fix-root-causes"]
+---
+
+## OpenHands execution rules
+
+Apply these rules throughout this workflow, including linked files. They override Cursor-specific instructions below. Follow the host's permissions, user scope and approval rules. A playbook alone never authorizes publishing, messaging, scheduling, or modifying external systems.
+
+- Read named skills from the plugin's skills/<name>/SKILL.md and resolve their links relative to that file. Use the location supplied by OpenHands. Keep the current conversation in charge.
+- Use available OpenHands file, terminal and task tracking tools. If no tracker exists, keep a short checklist in the conversation. Ask the user directly when a decision is required.
+- Map Task to OpenHands delegation only when allowed and the requested agent type is available. Spawn a fresh named delegate, then delegate its task with absolute paths to worker.md and the skill. Check the returned result. Never assume background execution or resume. Otherwise work locally and disclose any missing independent review.
+- Inherit the configured model. Ignore Cursor model names, budgets and local configuration paths. Never represent one model as a diverse panel.
+- Use only available tools and authorized data. Skip unavailable integrations such as Bugbot, cursor-team-kit and scheduled workers. Report any blocked requirement. Verify with real checks and distinguish skipped checks from passes.
+- Use /poteto-mode or /pstack:<skill> for explicit activation. The video command is /pstack:video-ketchup. TypeScript guidance is path-triggered. Treat bundled Cursor setup and installation docs as upstream reference only.
+
+# Fix Root Causes
+
+Fix the fault, not the place where it surfaced. The root cause is the first place the system did something it should not do, or failed to handle a state it should handle.
+
+- Reproduce first. Ask "why" until the answer is a wrong decision in the code. When stuck, instrument and read the actual state.
+- Ask whether the state that triggered the symptom is legitimate. If it is, handle it where the code broke. If it should never exist, a check there hides the bug, so find what produced it. Guards, retries, swallowed errors, clamped values, and discarded state are the usual ways to hide a bug.
+- Fix the pattern, not the instance. Find every place with the same fault.
+- If the deciding fact took a deep dig, propose the cheap, always-on signal that would have shown it at first look.

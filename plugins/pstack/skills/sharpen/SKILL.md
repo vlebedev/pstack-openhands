@@ -1,0 +1,28 @@
+---
+name: sharpen
+description: "Make a task deeper, not bigger, then rewrite the prompt. Use for /sharpen."
+disable-model-invocation: true
+triggers: ["/pstack:sharpen"]
+---
+
+## OpenHands execution rules
+
+Apply these rules throughout this workflow, including linked files. They override Cursor-specific instructions below. Follow the host's permissions, user scope and approval rules. A playbook alone never authorizes publishing, messaging, scheduling, or modifying external systems.
+
+- Read named skills from the plugin's skills/<name>/SKILL.md and resolve their links relative to that file. Use the location supplied by OpenHands. Keep the current conversation in charge.
+- Use available OpenHands file, terminal and task tracking tools. If no tracker exists, keep a short checklist in the conversation. Ask the user directly when a decision is required.
+- Map Task to OpenHands delegation only when allowed and the requested agent type is available. Spawn a fresh named delegate, then delegate its task with absolute paths to worker.md and the skill. Check the returned result. Never assume background execution or resume. Otherwise work locally and disclose any missing independent review.
+- Inherit the configured model. Ignore Cursor model names, budgets and local configuration paths. Never represent one model as a diverse panel.
+- Use only available tools and authorized data. Skip unavailable integrations such as Bugbot, cursor-team-kit and scheduled workers. Report any blocked requirement. Verify with real checks and distinguish skipped checks from passes.
+- Use /poteto-mode or /pstack:<skill> for explicit activation. The video command is /pstack:video-ketchup. TypeScript guidance is path-triggered. Treat bundled Cursor setup and installation docs as upstream reference only.
+
+I want a deeper version of this task, not a bigger one. Before rewriting it, do four things:
+
+1. Say what a top professional in this field would do here that I'm not asking for.
+2. Name the rawest material they would start from instead of what has already been digested for me.
+3. Name the specific methods and tools they would use.
+4. Say what, other than you or me, would show the result is right.
+
+Then rewrite my prompt to ask for exactly that.
+
+Have the rewritten prompt ask the agent to prototype any choice an experiment can settle and recommend an option based on what it observed. Leave product or preference choices that no experiment can settle for me to make.

@@ -1,0 +1,19 @@
+# Design and implementation plan
+
+## Decision
+
+Maintain a small independent plugin in vlebedev/pstack-openhands. Lauren Tan's cursor/plugins repository, directory pstack, is the only workflow source. Michael Denyer's pstack-claude inspired the pin, mapping and generation strategy. We do not import his policy changes, tools, extra skills or release cycle. Keep OpenHands core unchanged.
+
+A user should be able to attach the plugin to a conversation and invoke poteto-mode to plan, implement and verify work. Preserve upstream principles, playbooks, references, scripts and author credit. Keep local policy in adapter/ and narrowly scoped transformations in tools/. Commit the generated distribution so installation needs no build. It contains the upstream MIT license. The root license covers our adapter.
+
+## Increments and acceptance criteria
+
+1. Package and activate. Fetch one immutable source revision, build plugins/pstack deterministically, expose explicit skill triggers and both agent definitions. Test discovery, message injection, ordinary messages, license and drift. Use the current model and local checks. No automatic session activation.
+2. Exercise orchestration. Run a bounded repository task in a real OpenHands conversation. Verify planning, skill lookup, task tracking, a typed delegate reading worker.md, observable test evidence and a failed verification. Test a backend with delegation disabled too. Record backend differences before adding optional routing hooks.
+3. Automate updates. Compare the pinned commit to changes under pstack only. Propose a reviewed pin and generated diff, run fresh generation and SDK tests in CI, flag new platform primitives and test a representative task. Never auto-merge prompts or executable changes. Keep release version separate from upstream version.
+4. Add model profiles and independent panel reviews after testing provider capabilities. Adapt setup, recall and reflect to scoped OpenHands configuration and conversation history. Preserve user control over writes.
+5. Evaluate background workers, resume and scheduled runs separately. Require explicit authorization for external actions. Document omissions for Cursor-only services and external plugin dependencies.
+
+## Checkpoint
+
+Increment 1 complete locally. Pin 0.15.51 loads 60 skills and two agents with SDK 1.69.0. All 59 namespaced commands inject exactly one skill. The remaining skill uses the native TypeScript path trigger. The short /poteto-mode alias also works. Fresh generation matches the distribution. Next is increment 2, starting with a live bounded task. No model or delegate has been run yet. See README.md for commands and limitations. After a context reset, inspect git status and rerun the acceptance checks before continuing. Keep changes local until publication is requested.
