@@ -28,7 +28,7 @@ Profile names and any task routes go into `~/.openhands/pstack/<hash>/roles.json
 "${pstack[@]}" run --delegate '/poteto-mode Ask a poteto-agent to verify the fix.'
 ```
 
-Run makes real model calls and grants local terminal and editor tools. Use a workspace you trust. Delegation is off by default. The parent has a 40-iteration limit. This command creates a new conversation and prints its session ID. The SDK persists private logs under the workspace state directory in logs/. Those logs can contain messages, code and tool output. They stay outside the Git checkout.
+Run makes real model calls and grants local terminal and editor tools. Use a workspace you trust. Delegation is off by default. The parent has a 40-iteration limit. This command creates a new conversation and prints its session ID. See [jobs](jobs.md) for background execution and resuming that session. The SDK persists private logs under the workspace state directory in logs/. Those logs can contain messages, code and tool output. They stay outside the Git checkout.
 
 ## Request independent reviews
 

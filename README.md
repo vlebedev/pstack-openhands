@@ -52,9 +52,13 @@ conversation = Conversation(
 
 This opt-in helper enables terminal, editor, tracker and blocking task tools. It disables automatic loading of unrelated skills. Omit delegate=True for local-only execution. Use the [live test guide](docs/orchestration.md) to reproduce both paths.
 
+## Background jobs
+
+Use `uv run tools/pstack.py run --background 'YOUR TASK'` from a configured workspace. Check `uv run tools/pstack.py status` for session IDs. The [job guide](docs/jobs.md) covers pause, resume, cancellation and one-time scheduling. Schedules are previews until saved.
+
 ## Scope
 
-Standalone SDK delegation and local fallback passed a small live task. On the tested Agent Canvas server the streaming-only provider rejected the worker request. The standalone helper addresses this in its own process only. Some upstream playbooks and guides still refer to Cursor-specific tools, paths and services. Automated scheduling and Cursor services remain outside this increment. Live review testing used two calls to one model. Review bundled scripts before running them.
+Standalone SDK delegation and local fallback passed a small live task. On the tested Agent Canvas server the streaming-only provider rejected the worker request. The standalone helper addresses this in its own process only. Some upstream playbooks and guides still refer to Cursor-specific tools, paths and services. Local one-time scheduling is available. Recurring jobs and Cursor services remain outside this release. Live review testing used two calls to one model. Review bundled scripts before running them.
 
 ## Rebuild or update
 

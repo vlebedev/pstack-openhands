@@ -29,3 +29,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - run: uv run --python 3.12 tests/test_plugin.py
       - run: uv run --python 3.12 tests/test_roles.py
+      - run: uv run --python 3.12 tests/test_jobs.py

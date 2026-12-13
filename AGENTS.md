@@ -7,3 +7,5 @@ Edit adapter/, tools/ and tests/. Never hand-edit plugins/pstack/ or execute ins
 For upstream changes, start with `python3 tools/sync.py` and read docs/upstream.md. Run `python3 -m unittest discover -s tests -p test_sync.py` for synchronization changes. VERSION is independent of upstream.json. Keep publishing and scheduled PR creation opt-in.
 
 See docs/profiles.md for the standalone launcher. Run `uv run --python 3.12 tests/test_roles.py` for offline role and history checks. Keep real profile selections, logs and transcripts out of the repository.
+
+For launcher lifecycle changes, run `uv run --python 3.12 tests/test_jobs.py`. It uses isolated SDK state and a local HTTP fixture. Do not schedule real project work as a test.

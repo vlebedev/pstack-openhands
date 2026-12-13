@@ -9,6 +9,7 @@ import json
 import shlex
 import sys
 from pathlib import Path
+from uuid import UUID
 
 from openhands.sdk import (
     Conversation,
@@ -22,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins/pstack"
 sys.path.insert(0, str(ROOT))
 
+from adapter import jobs
 from adapter.history import transcript
 from adapter.presets import MAXIMUM_RIGOR, PRESETS, check_profile
 from adapter.roles import Roles, ask, panel, probe_tools, state_dir
@@ -172,19 +174,18 @@ def check_task_results(events, task):
         print("No completed independent verification.")
 
 
-def run(args, workspace, roles):
-    if args.task and not args.delegate:
-        raise ValueError("--task requires --delegate")
-    routing = configure_workers(roles, args.task) if args.delegate else ""
+def run(workspace, roles, record, folder):
+    delegate, task = record["delegate"], record["task"]
+    routing = configure_workers(roles, task) if delegate else ""
     command = shlex.join(
         ["uv", "run", str(Path(__file__).resolve()), "--workspace", str(workspace)]
     )
     agent = make_agent(
         roles.primary,
-        delegate=args.delegate,
+        delegate=delegate,
         context=routing
         + f" Standalone pstack launcher command: {command}. Selected roles: {roles}. "
-        "Use the launcher only for user-authorized operations. Never recursively start run.",
+        "Only use the launcher for approved local inspection or reviews. Never start, schedule or resume another run. External actions need explicit user authorization. If approval is missing, report the blocked step.",
     )
     directory = state_dir(workspace)
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -193,17 +194,26 @@ def run(args, workspace, roles):
         workspace=workspace,
         plugins=[PluginSource(source=str(PLUGIN))],
         persistence_dir=directory / "logs",
+        conversation_id=UUID(record["id"]),
         delete_on_close=False,
         max_iteration_per_run=40,
     )
     try:
-        print("Session", conv.state.id)
-        conv.send_message(args.message)
-        conv.run()
+        if record["resume"] and not len(conv.state.events):
+            raise RuntimeError("The SDK did not restore any prior events")
+        if record["message"]:
+            record["turn_start"] = len(conv.state.events)
+            jobs.save(folder, record, "running")
+            conv.send_message(record["message"])
+        with jobs.pause_monitor(folder, conv):
+            conv.run()
+        if conv.state.execution_status.value == "paused":
+            return "paused"
         if conv.state.execution_status.value != "finished":
             raise RuntimeError(f"Conversation ended with {conv.state.execution_status}")
-        if args.delegate and roles.routes:
-            check_task_results(conv.state.events, args.task)
+        if delegate and roles.routes:
+            check_task_results(list(conv.state.events)[record["turn_start"] :], task)
+        return "finished"
     finally:
         conv.close()
 
@@ -225,7 +235,7 @@ def main():
     config.add_argument(
         "--save", action="store_true", help="replace this workspace's selection"
     )
-    start = sub.add_parser("run")
+    start = argparse.ArgumentParser(add_help=False)
     start.add_argument("--delegate", action="store_true")
     start.add_argument(
         "--task",
@@ -233,6 +243,26 @@ def main():
         help="pin the default delegate to one task type",
     )
     start.add_argument("message")
+    sub.add_parser("run", parents=[start]).add_argument(
+        "--background", action="store_true"
+    )
+    schedule = sub.add_parser("schedule", parents=[start])
+    schedule.add_argument(
+        "--at", required=True, help="future ISO timestamp with timezone"
+    )
+    schedule.add_argument(
+        "--save", action="store_true", help="start a detached one-time timer"
+    )
+    resume = sub.add_parser("resume")
+    resume.add_argument("session")
+    resume.add_argument("message", nargs="?")
+    resume.add_argument("--background", action="store_true")
+    sub.add_parser("status").add_argument("session", nargs="?")
+    for operation in ("pause", "cancel"):
+        sub.add_parser(operation).add_argument("session")
+    worker = sub.add_parser("_worker")
+    worker.add_argument("session")
+    worker.add_argument("fd", type=int)
     sub.add_parser("panel", help="send a brief on stdin to every configured reviewer")
     for name in ("recall", "reflect"):
         history = sub.add_parser(name)
@@ -251,8 +281,14 @@ def main():
         parser.error("Expected a workspace directory")
     if args.action == "setup":
         setup(args, workspace)
-    elif args.action == "run":
-        run(args, workspace, Roles.read(workspace))
+    elif args.action in {"run", "resume", "schedule"}:
+        jobs.launch(args, workspace, Path(__file__).resolve(), run)
+    elif args.action == "_worker":
+        jobs.worker(workspace, args.session, args.fd, run)
+    elif args.action == "status":
+        print(json.dumps(jobs.status(workspace, args.session), indent=2))
+    elif args.action in {"pause", "cancel"}:
+        jobs.stop(workspace, args.session, args.action)
     elif args.action == "panel":
         result = panel(Roles.read(workspace), sys.stdin.read(48001))
         print(json.dumps(result, indent=2))
