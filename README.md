@@ -25,6 +25,10 @@ Try these messages in the new conversation.
 
 The SDK matches these tokens anywhere in a message. Use `/pstack:<skill-directory>` for the other skills, except for `ketchup-video`, which uses `/pstack:video-ketchup` to avoid matching `/pstack:ketchup`. TypeScript guidance activates on file access to .ts and .tsx files. There is no session startup hook.
 
+## Standalone launcher
+
+Run `uv run tools/pstack.py setup` to list available OpenHands SDK profiles. Specify `--workspace /absolute/path/to/project` before the command to target another project. The [launcher guide](docs/profiles.md) covers scoped role selection, independent reviews and conversation history. Setup previews changes unless you pass `--save`.
+
 ## Delegation
 
 For a local SDK conversation with typed workers, install openhands-sdk and openhands-tools 1.69.0 and run from this checkout. Supply a configured SDK profile name and an existing workspace.
@@ -46,7 +50,7 @@ This opt-in helper enables terminal, editor, tracker and blocking task tools. It
 
 ## Scope
 
-Standalone SDK delegation and local fallback passed a small live task. On the tested Agent Canvas server the streaming-only provider rejected the worker request. The standalone helper addresses this in its own process only. Some upstream playbooks and guides still refer to Cursor-specific tools, paths and services. Model panels, persistent setup, transcript integration, scheduled runs and Cursor automations are outside this increment. Review bundled scripts before running them.
+Standalone SDK delegation and local fallback passed a small live task. On the tested Agent Canvas server the streaming-only provider rejected the worker request. The standalone helper addresses this in its own process only. Some upstream playbooks and guides still refer to Cursor-specific tools, paths and services. Automated scheduling and Cursor services remain outside this increment. Live review testing used two calls to one model. Review bundled scripts before running them.
 
 ## Rebuild or update
 

@@ -1,0 +1,57 @@
+# Profiles, review panels and conversation history
+
+The local launcher uses OpenHands SDK 1.69.0. It leaves the Agent Canvas server and your existing SDK profiles unchanged. Run it from the adapter checkout with an absolute project path. These shell examples use an array in zsh or bash.
+
+```sh
+pstack=(uv run tools/pstack.py --workspace /absolute/path/to/project)
+"${pstack[@]}" setup
+```
+
+## Select roles
+
+Use profile names listed by setup. The primary handles the conversation and optional history analysis. With delegation enabled, poteto-agent uses the worker profile or inherits the primary. Other plugin delegates inherit the primary. The provider and reasoning settings come from the SDK profiles.
+
+```sh
+"${pstack[@]}" setup --primary PRIMARY --worker WORKER --reviewer FIRST --reviewer SECOND
+```
+
+The default is a preview. Append `--probe` to make one text request per distinct profile and an additional tool-call request for each distinct primary or worker profile. The probe checks a finish call without executing it. It cannot guarantee success for larger tasks. Append `--save` to replace the entire workspace selection. A failed probe stops the save. To return to a primary-only selection, use `setup --primary PRIMARY --save`.
+
+Only profile names go into `~/.openhands/pstack/<hash>/roles.json`. The hash uses the resolved workspace path. Separate worktrees have separate settings. Moving a workspace changes the hash. The SDK registry is global to a process, so the launcher starts one conversation per invocation.
+
+## Run a task
+
+```sh
+"${pstack[@]}" run '/poteto-mode Explain the existing test failures.'
+"${pstack[@]}" run --delegate '/poteto-mode Ask a poteto-agent to verify the fix.'
+```
+
+Run makes real model calls and grants local terminal and editor tools. Use a workspace you trust. Delegation is off by default. The parent has a 40-iteration limit. This command creates a new conversation and prints its session ID. The SDK persists private logs under the workspace state directory in logs/. Those logs can contain messages, code and tool output. They stay outside the Git checkout.
+
+## Request independent reviews
+
+Choose two or three reviewers at setup, or omit reviewers entirely. To try two perspectives with a single profile, specify its name twice. Each reviewer gets a separate tool-free request containing only its instructions and the same brief. The calls run sequentially. No reviewer sees a previous verdict. Reviewers focus on correctness, regression coverage and optionally maintainability.
+
+```sh
+"${pstack[@]}" panel < reviewed-brief.txt
+```
+
+Review the brief before sending it to all selected providers. The limit is 48,000 characters. JSON output includes the configured model for each seat and the number of distinct successful model identifiers after removing provider prefixes. Two aliases can still point to one model. A failed seat leaves other reviews visible and exits nonzero. Completion means all reviewers answered. It says nothing about whether a change is safe to ship. Compare findings with the actual diff and verify them before acting.
+
+## Recall and reflect
+
+```sh
+"${pstack[@]}" recall
+"${pstack[@]}" recall --session SESSION_ID --analyze
+"${pstack[@]}" reflect --session SESSION_ID --analyze
+```
+
+Both commands preview the same local excerpt by default. Without a session ID the launcher selects the finished conversation with the newest final event in this workspace. Supply `--history /path/to/sdk/logs` for an existing SDK persistence root containing session directories. The recorded working directory must match the resolved workspace even for an explicit session ID.
+
+The excerpt includes the last 100 events at most, visible user and agent text, activated skill names, terminal exit codes and task status. The limit is 1,800 characters per message and 24,000 characters overall. It excludes raw tool output and system prompts. Messages can still contain sensitive text. Preview the selection before using `--analyze`, which sends the excerpt to the primary model. Recall summarizes progress and open work. Reflect proposes durable changes for approval. Neither command edits skills or writes memory files.
+
+The plugin skills also work in an existing conversation without the launcher. In that case they use the visible conversation and host capabilities. The standalone CLI supplies workspace settings, independent reviews and persisted history.
+
+## Verification
+
+Run `uv run --python 3.12 tests/test_roles.py` for offline tests. With one available SDK profile, the live fixture passed text and tool probes, delegated verification, two independent same-model reviews, recall and reflection. Distinct-model routing and a failed reviewer were exercised offline. Live cross-provider review remains unverified.

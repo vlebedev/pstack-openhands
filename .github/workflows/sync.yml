@@ -55,6 +55,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - if: steps.sync.outputs.changed == 'true'
         run: uv run --python 3.12 tests/test_plugin.py
+      - if: steps.sync.outputs.changed == 'true'
+        run: uv run --python 3.12 tests/test_roles.py
 
   propose:
     needs: candidate

@@ -90,11 +90,21 @@ class PluginTest(unittest.TestCase):
             self.assertEqual(names, ["typescript-best-practices"])
         self.assertIsNone(self.context.get_tool_use_suffix("example.py", []))
 
+    def test_memory_skills(self):
+        for name in ("recall", "reflect"):
+            message, activated = self.inject(f"/pstack:{name}")
+            self.assertEqual(activated, [name])
+            self.assertIn(
+                (ROOT / "adapter" / f"{name}.md").read_text().strip(), message.text
+            )
+            self.assertNotIn(".cursor/", message.text)
+
     def test_setup(self):
         text, names = self.inject("/pstack:setup-pstack")
         self.assertEqual(names, ["setup-pstack"])
         self.assertNotIn(".cursor/", text.text)
         self.assertIn("inherits", text.text)
+        self.assertIn("--save", text.text)
 
 
 if __name__ == "__main__":

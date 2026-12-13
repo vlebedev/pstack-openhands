@@ -98,7 +98,8 @@ def adapt(path, rules, *, agent=False):
                 header,
                 flags=re.MULTILINE,
             )
-            body = (ADAPTER / "setup-pstack.md").read_text()
+        if name in {"setup-pstack", "recall", "reflect"}:
+            body = (ADAPTER / f"{name}.md").read_text()
     path.write_text(f"---\n{header}---\n\n{rules}\n{body.lstrip()}")
 
 

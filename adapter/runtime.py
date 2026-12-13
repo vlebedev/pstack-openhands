@@ -16,13 +16,20 @@ class StreamingLLM(LLM):
         return super().model_copy(update=update, deep=deep)
 
 
-def make_agent(profile: str, *, delegate: bool = False) -> Agent:
-    """Build a standalone agent with explicit plugin loading by the caller."""
+def load_model(profile: str) -> LLM:
     llm = LLMProfileStore().load(profile)
     if llm.requires_streaming:
         llm = StreamingLLM.model_validate(llm.model_dump())
         if not llm.requires_streaming or not llm.stream:
             raise RuntimeError("Profile must retain required streaming")
+    return llm
+
+
+def make_agent(
+    profile: str, *, delegate: bool = False, context: str | None = None
+) -> Agent:
+    """Build a standalone agent with explicit plugin loading by the caller."""
+    llm = load_model(profile)
     tools = [TerminalTool, FileEditorTool, TaskTrackerTool]
     if delegate:
         tools.append(TaskToolSet)
@@ -30,6 +37,9 @@ def make_agent(profile: str, *, delegate: bool = False) -> Agent:
         llm=llm,
         tools=[Tool(name=t.name) for t in tools],
         agent_context=AgentContext(
-            load_user_skills=False, load_project_skills=False, load_public_skills=False
+            system_message_suffix=context,
+            load_user_skills=False,
+            load_project_skills=False,
+            load_public_skills=False,
         ),
     )
