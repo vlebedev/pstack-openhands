@@ -4,7 +4,7 @@ import hashlib
 import json
 import os
 import tempfile
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from openhands.sdk import LLMProfileStore, Message, TextContent
@@ -29,6 +29,10 @@ class Roles:
     primary: str
     worker: str | None = None
     reviewers: tuple[str, ...] = ()
+    routes: dict[str, str] = field(default_factory=dict)
+
+    def agent_profiles(self):
+        return {self.primary, self.worker or self.primary, *self.routes.values()}
 
     def __post_init__(self):
         if isinstance(self.reviewers, list):
@@ -44,9 +48,22 @@ class Roles:
         names = [self.primary, *self.reviewers]
         if self.worker is not None:
             names.append(self.worker)
+        if not isinstance(self.routes, dict) or any(
+            not isinstance(key, str)
+            or not key.isascii()
+            or not key.replace("-", "").isalpha()
+            for key in self.routes
+        ):
+            raise ValueError("Invalid task routes")
+        names.extend(self.routes.values())
         available = {p.removesuffix(".json") for p in LLMProfileStore().list()}
-        if any(not isinstance(p, str) or p not in available for p in names):
-            raise ValueError("Unknown SDK profile. Run setup to list available names.")
+        missing = [
+            str(p) for p in names if not isinstance(p, str) or p not in available
+        ]
+        if missing:
+            raise ValueError(
+                "Unknown SDK profiles: " + ", ".join(dict.fromkeys(missing))
+            )
         return list(dict.fromkeys(names))
 
     @classmethod

@@ -17,6 +17,7 @@ from openhands.sdk import Message, TextContent
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from adapter.history import transcript
+from adapter.presets import MAXIMUM_RIGOR, check_profile
 from adapter.roles import Roles, panel, probe_tools, state_dir
 from tools import pstack
 
@@ -69,6 +70,114 @@ class WorkspaceTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             Roles("unknown").save(self.project)
         self.assertEqual(Roles.read(self.project).primary, "a")
+
+    def test_maximum_rigor_mapping_and_save(self):
+        roles = MAXIMUM_RIGOR
+        self.assertEqual(roles.primary, "gpt-6.3-astra-medium")
+        self.assertEqual(roles.worker, "gpt-6.2-sol-high")
+        self.assertEqual(
+            roles.routes,
+            {
+                "architecture": "gpt-6.3-astra-xhigh",
+                "feature": "gpt-6.2-sol-high",
+                "bug-fix": "gpt-6.2-sol-xhigh",
+                "refactor": "gpt-6.3-astra-high",
+                "performance": "gpt-6.2-sol-high",
+                "mechanical": "gpt-6.2-sol-medium",
+                "research": roles.primary,
+                "writing": "gemini-4-neon-xhigh",
+                "verify": "gemini-4-neon-xhigh",
+            },
+        )
+        self.assertEqual(
+            roles.reviewers,
+            ("gpt-6.3-astra-xhigh", "claude-opus-5-5-xhigh", "gemini-4-neon-xhigh"),
+        )
+        with self.assertRaisesRegex(ValueError, "gemini-4-neon-xhigh"):
+            roles.save(self.project)
+        self.assertFalse(state_dir(self.project).exists())
+        profiles = set(roles.reviewers) | roles.agent_profiles()
+        self.assertEqual(len(profiles), 8)
+        with patch(
+            "adapter.roles.LLMProfileStore.list",
+            return_value=[p + ".json" for p in profiles],
+        ):
+            roles.save(self.project)
+            self.assertEqual(Roles.read(self.project), roles)
+
+    def test_preset_refuses_wrong_model_or_effort(self):
+        for model, effort in (
+            ("openai/gpt-6.3-astra", "medium"),
+            ("openai/gpt-6.2-sol", "high"),
+        ):
+            with self.assertRaises(ValueError):
+                check_profile(
+                    "gpt-6.3-astra-high",
+                    SimpleNamespace(model=model, reasoning_effort=effort),
+                )
+
+    def test_typed_routes_and_explicit_task(self):
+        for task in (None, "bug-fix", "verify"):
+            with (
+                patch.object(pstack, "register_agent") as register,
+                patch.object(
+                    pstack, "agent_definition_to_factory", return_value=lambda llm: llm
+                ),
+                patch.object(pstack, "load_model", side_effect=lambda profile: profile),
+            ):
+                context = pstack.configure_workers(MAXIMUM_RIGOR, task)
+                workers = {
+                    call.args[0]: call.args[1]("parent")
+                    for call in register.call_args_list
+                }
+                self.assertEqual(workers["pstack-verify"], "gemini-4-neon-xhigh")
+                self.assertIn("pstack-verify", context)
+                verifier = next(
+                    c.args[2]
+                    for c in register.call_args_list
+                    if c.args[0] == "pstack-verify"
+                )
+                self.assertEqual(verifier.tools, ["terminal"])
+                if task == "verify":
+                    self.assertEqual(list(workers), ["pstack-verify"])
+                elif task:
+                    self.assertEqual(workers["poteto-agent"], "gpt-6.2-sol-xhigh")
+                    self.assertEqual(len(workers), 2)
+                else:
+                    for key, profile in MAXIMUM_RIGOR.routes.items():
+                        self.assertEqual(workers["pstack-" + key], profile)
+        with self.assertRaises(ValueError):
+            pstack.configure_workers(Roles("a"), "refactor")
+
+    def test_requested_worker_must_complete(self):
+        failed = SimpleNamespace(
+            tool_name="task",
+            observation=SimpleNamespace(
+                is_error=True, status="failed", subagent="pstack-verify"
+            ),
+        )
+        for events in ([], [failed]):
+            with self.assertRaises(RuntimeError):
+                pstack.check_task_results(events, "verify")
+        finished = SimpleNamespace(
+            tool_name="task",
+            observation=SimpleNamespace(
+                is_error=False, status="completed", subagent="pstack-verify"
+            ),
+        )
+        with patch("builtins.print"):
+            pstack.check_task_results([finished], "verify")
+        worker = SimpleNamespace(
+            tool_name="task",
+            observation=SimpleNamespace(
+                is_error=False, status="completed", subagent="poteto-agent"
+            ),
+        )
+        for events in ([finished], [worker], [worker, failed], [finished, worker]):
+            with self.assertRaises(RuntimeError):
+                pstack.check_task_results(events, "feature")
+        with patch("builtins.print"):
+            pstack.check_task_results([worker, finished], "feature")
 
     def test_panel_isolation_and_model_count(self):
         inputs = []

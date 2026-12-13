@@ -7,7 +7,9 @@ pstack=(uv run tools/pstack.py --workspace /absolute/path/to/project)
 "${pstack[@]}" setup
 ```
 
-## Select roles
+For task-specific workers and the three-provider review panel, see [Maximum Rigor](maximum-rigor.md).
+
+## Select roles manually
 
 Use profile names listed by setup. The primary handles the conversation and optional history analysis. With delegation enabled, poteto-agent uses the worker profile or inherits the primary. Other plugin delegates inherit the primary. The provider and reasoning settings come from the SDK profiles.
 
@@ -17,7 +19,7 @@ Use profile names listed by setup. The primary handles the conversation and opti
 
 The default is a preview. Append `--probe` to make one text request per distinct profile and an additional tool-call request for each distinct primary or worker profile. The probe checks a finish call without executing it. It cannot guarantee success for larger tasks. Append `--save` to replace the entire workspace selection. A failed probe stops the save. To return to a primary-only selection, use `setup --primary PRIMARY --save`.
 
-Only profile names go into `~/.openhands/pstack/<hash>/roles.json`. The hash uses the resolved workspace path. Separate worktrees have separate settings. Moving a workspace changes the hash. The SDK registry is global to a process, so the launcher starts one conversation per invocation.
+Profile names and any task routes go into `~/.openhands/pstack/<hash>/roles.json`. The hash uses the resolved workspace path. Separate worktrees have separate settings. Moving a workspace changes the hash. The SDK registry is global to a process, so the launcher starts one conversation per invocation.
 
 ## Run a task
 

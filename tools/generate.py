@@ -79,6 +79,12 @@ def adapt(path, rules, *, agent=False):
             triggers.append("/poteto-mode")
             body = replace_section(
                 body,
+                '**Use `subagent_type: "poteto-agent"`',
+                "The chat that receives `/poteto-mode`",
+                "Use the launcher’s task-specific worker when listed, otherwise poteto-agent. ",
+            )
+            body = replace_section(
+                body,
                 "**Just do it.**",
                 "**No is an acceptable answer.",
                 "Work within the approved scope and host permissions.\n\n",

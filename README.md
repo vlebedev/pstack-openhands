@@ -29,6 +29,10 @@ The SDK matches these tokens anywhere in a message. Use `/pstack:<skill-director
 
 Run `uv run tools/pstack.py setup` to list available OpenHands SDK profiles. Specify `--workspace /absolute/path/to/project` before the command to target another project. The [launcher guide](docs/profiles.md) covers scoped role selection, independent reviews and conversation history. Setup previews changes unless you pass `--save`.
 
+### Maximum Rigor
+
+The [Maximum Rigor preset](docs/maximum-rigor.md) maps nine task types to dedicated workers, including Neon verification. Preview the selection with `uv run tools/pstack.py setup --preset maximum-rigor`. Save it per workspace with `--save`. Task routing requires `run --delegate`. Provider calls may incur charges.
+
 ## Delegation
 
 For a local SDK conversation with typed workers, install openhands-sdk and openhands-tools 1.69.0 and run from this checkout. Supply a configured SDK profile name and an existing workspace.
