@@ -43,7 +43,7 @@ class PluginTest(unittest.TestCase):
         self.assertIn("Copyright (c) 2026 Lauren Tan", (DIST / "LICENSE").read_text())
         self.assertEqual(
             json.loads((DIST / "plugin.json").read_text())["version"],
-            json.loads((ROOT / "upstream.json").read_text())["version"],
+            (ROOT / "VERSION").read_text().strip(),
         )
         self.assertTrue((DIST / "skills/poteto-mode/worker.md").is_file())
         self.assertTrue(
@@ -60,6 +60,18 @@ class PluginTest(unittest.TestCase):
         self.assertNotIn("claude-opus-", text.text)
         self.assertIsNone(self.inject("How do I fix the failing test?"))
         self.assertIsNone(self.inject("Please explain /pstack:unknown"))
+
+    def test_bug_fix_route(self):
+        # Exercise the resources used by the live fixture without a provider.
+        message, names = self.inject("/poteto-mode Fix span([]) raising ValueError")
+        self.assertEqual(names, ["poteto-mode"])
+        self.assertIn("Bug fix", message.text)
+        route = DIST / "skills/poteto-mode/playbooks/bug-fix.md"
+        playbook = route.read_text()
+        self.assertLess(playbook.index("Reproduce"), playbook.index("Verify"))
+        for command in ("tdd", "principle-prove-it-works"):
+            _, activated = self.inject(f"/pstack:{command}")
+            self.assertEqual(activated, [command])
 
     def test_commands_are_unambiguous(self):
         for skill in self.plugin.skills:

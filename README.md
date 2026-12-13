@@ -57,8 +57,8 @@ python3 tools/generate.py --check
 uv run tests/test_plugin.py
 ```
 
-To update, review upstream changes under pstack, then edit the full commit SHA and version in [upstream.json](upstream.json). Run `python3 tools/generate.py` to replace the entire generated directory. Repeat both checks and inspect the diff, including executable files and prompt changes. The generator downloads the pinned archive through the GitHub API. It never runs upstream scripts. Change [adapter](adapter) or [the generator](tools/generate.py) for local adaptations.
+Preview changes with `python3 tools/sync.py`. Apply a candidate locally with `python3 tools/sync.py --apply`. Review the generated diff before merging. The [maintenance guide](docs/upstream.md) covers versioning, scheduled review artifacts, opt-in draft PRs and verification. The upstream pin and adapter release version are independent.
 
 ## Credits
 
-[Lauren Tan's original plugin](https://github.com/cursor/plugins/tree/67f6abcbeaa4b549c30f7fd7074424b3f747dcab/pstack) retains its [MIT license](plugins/pstack/LICENSE). The [adapter license](LICENSE) is MIT. [Michael Denyer's pstack-claude](https://github.com/michael-denyer/pstack-claude) inspired the generation and maintenance approach.
+[Lauren Tan's original plugin](https://github.com/cursor/plugins/tree/main/pstack) retains its [MIT license](plugins/pstack/LICENSE). The [adapter license](LICENSE) is MIT. [Michael Denyer's pstack-claude](https://github.com/michael-denyer/pstack-claude) inspired the generation and maintenance approach.

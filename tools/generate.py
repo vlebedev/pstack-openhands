@@ -15,6 +15,8 @@ ADAPTER = ROOT / "adapter"
 
 
 def fetch(tmp, pin):
+    if (pin["repository"], pin["path"]) != ("cursor/plugins", "pstack"):
+        raise ValueError("Expected cursor/plugins/pstack")
     sha = pin["commit"]
     if not re.fullmatch("[a-f0-9]{40}", sha):
         raise ValueError("Expected a full commit SHA")
@@ -107,7 +109,11 @@ def build(src, dest, pin):
     dest.mkdir()
     for folder in ("skills", "docs", "assets"):
         shutil.copytree(src / folder, dest / folder)
-    for file in ("plugin.json", "LICENSE", "README.md"):
+    manifest["version"] = (ROOT / "VERSION").read_text().strip()
+    manifest["repository"] = "https://github.com/vlebedev/pstack-openhands"
+    manifest["homepage"] = manifest["repository"]
+    (dest / "plugin.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    for file in ("LICENSE", "README.md"):
         shutil.copyfile(src / file, dest / file)
     agents = dest / "dev.openhands/agents"
     shutil.copytree(src / "agents", agents)
@@ -131,10 +137,37 @@ def build(src, dest, pin):
 
 def inventory(folder):
     return {
-        p.relative_to(folder): (p.read_bytes(), p.stat().st_mode & 0o111)
+        p.relative_to(folder): (p.read_bytes(), p.stat().st_mode & 0o100)
         for p in folder.rglob("*")
         if p.is_file()
     }
+
+
+def differences(expected_dir, current_dir):
+    expected, current = inventory(expected_dir), inventory(current_dir)
+    return sorted(
+        p for p in expected.keys() | current.keys() if expected.get(p) != current.get(p)
+    )
+
+
+def install(generated, pin=None):
+    previous = generated.parent / "previous"
+    pin_file = generated.parent / "candidate.json"
+    if pin is not None:
+        pin_file.write_text(json.dumps(pin, indent=2) + "\n")
+    OUTPUT.parent.mkdir(exist_ok=True)
+    if OUTPUT.exists():
+        OUTPUT.rename(previous)
+    try:
+        generated.rename(OUTPUT)
+        if pin is not None:
+            pin_file.replace(ROOT / "upstream.json")
+    except OSError:
+        if not generated.exists():
+            OUTPUT.rename(generated)
+        if previous.exists():
+            previous.rename(OUTPUT)
+        raise
 
 
 def main():
@@ -146,26 +179,13 @@ def main():
         tmp = Path(directory)
         generated = tmp / "generated"
         build(fetch(tmp, pin), generated, pin)
-        expected, current = inventory(generated), inventory(OUTPUT)
-        changes = sorted(
-            p
-            for p in expected.keys() | current.keys()
-            if expected.get(p) != current.get(p)
-        )
+        changes = differences(generated, OUTPUT)
         if args.check and changes:
             raise SystemExit("Generated files differ:\n" + "\n".join(map(str, changes)))
         if changes:
-            OUTPUT.parent.mkdir(exist_ok=True)
-            if OUTPUT.exists():
-                OUTPUT.rename(tmp / "previous")
-            try:
-                generated.rename(OUTPUT)
-            except OSError:
-                if (tmp / "previous").exists():
-                    (tmp / "previous").rename(OUTPUT)
-                raise
+            install(generated)
         print(
-            f"pstack {pin['version']} | {len(expected)} files | {len(changes)} changed"
+            f"pstack {pin['version']} | {len(inventory(OUTPUT))} files | {len(changes)} changed"
         )
 
 
