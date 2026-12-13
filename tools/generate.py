@@ -54,6 +54,7 @@ def adapt(path, rules, *, agent=False):
     if start or f"name: {name}\n" not in header:
         raise ValueError(f"Unexpected front matter in {path}")
     if agent:
+        header += "tools: [terminal, file_editor]\n"
         header = re.sub(r"^(model|is_background):.*\n", "", header, flags=re.MULTILINE)
         if name == "poteto-agent":
             intro, marker, rest = body.partition("With no path,")

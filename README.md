@@ -1,6 +1,6 @@
 # pstack-openhands
 
-Independent OpenHands adapter for [Lauren Tan's pstack](https://github.com/cursor/plugins/tree/main/pstack). The first increment packages 60 skills and two agent definitions. It targets the OpenHands Python SDK. See [the plan](docs/plan.md) for milestones and decisions.
+Independent OpenHands adapter for [Lauren Tan's pstack](https://github.com/cursor/plugins/tree/main/pstack). The plugin packages 60 skills and two agent definitions. It targets the OpenHands Python SDK. See [the plan](docs/plan.md) for milestones and decisions.
 
 ## Try it locally
 
@@ -25,9 +25,28 @@ Try these messages in the new conversation.
 
 The SDK matches these tokens anywhere in a message. Use `/pstack:<skill-directory>` for the other skills, except for `ketchup-video`, which uses `/pstack:video-ketchup` to avoid matching `/pstack:ketchup`. TypeScript guidance activates on file access to .ts and .tsx files. There is no session startup hook.
 
+## Delegation
+
+For a local SDK conversation with typed workers, install openhands-sdk and openhands-tools 1.69.0 and run from this checkout. Supply a configured SDK profile name and an existing workspace.
+
+```python
+from pathlib import Path
+from openhands.sdk import Conversation
+from openhands.sdk.plugin import PluginSource
+from adapter.runtime import make_agent
+
+conversation = Conversation(
+    agent=make_agent("PROFILE", delegate=True),
+    workspace="/absolute/path/to/project",
+    plugins=[PluginSource(source=str(Path("plugins/pstack").resolve()))],
+)
+```
+
+This opt-in helper enables terminal, editor, tracker and blocking task tools. It disables automatic loading of unrelated skills. Omit delegate=True for local-only execution. Use the [live test guide](docs/orchestration.md) to reproduce both paths.
+
 ## Scope
 
-This is a preview. Tests cover the SDK loader and prompt injection. Real model behavior, delegated execution, Agent Canvas and other backends remain unverified. The adapter inherits the active model and supplies local fallbacks. Some upstream playbooks and guides still refer to Cursor-specific tools, paths and services. Model panels, persistent setup, transcript integration, scheduled runs and Cursor automations are outside this increment. Review bundled scripts before running them.
+Standalone SDK delegation and local fallback passed a small live task. On the tested Agent Canvas server the streaming-only provider rejected the worker request. The standalone helper addresses this in its own process only. Some upstream playbooks and guides still refer to Cursor-specific tools, paths and services. Model panels, persistent setup, transcript integration, scheduled runs and Cursor automations are outside this increment. Review bundled scripts before running them.
 
 ## Rebuild or update
 

@@ -16,4 +16,6 @@ A user should be able to attach the plugin to a conversation and invoke poteto-m
 
 ## Checkpoint
 
-Increment 1 complete locally. Pin 0.15.51 loads 60 skills and two agents with SDK 1.69.0. All 59 namespaced commands inject exactly one skill. The remaining skill uses the native TypeScript path trigger. The short /poteto-mode alias also works. Fresh generation matches the distribution. Next is increment 2, starting with a live bounded task. No model or delegate has been run yet. See README.md for commands and limitations. After a context reset, inspect git status and rerun the acceptance checks before continuing. Keep changes local until publication is requested.
+Increment 1 complete locally. Pin 0.15.51 loads 60 skills and two agents with SDK 1.69.0. All 59 namespaced commands inject exactly one skill. The remaining skill uses the native TypeScript path trigger. The short /poteto-mode alias also works. Fresh generation matches the distribution.
+
+Increment 2 complete locally. See [observations and limitations](orchestration.md). The standalone SDK passed both typed and solo runs. Agent Canvas passed solo but its worker failed with the streaming-only provider. Keep automatic routing off. Next is increment 3, testing update detection and drift checks without publishing. See README.md for commands and limitations. After a context reset, inspect git status and rerun the acceptance checks before continuing. Keep changes local until publication is requested.

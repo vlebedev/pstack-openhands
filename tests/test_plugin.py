@@ -37,6 +37,7 @@ class PluginTest(unittest.TestCase):
         )
         for agent in self.plugin.agents:
             self.assertEqual(agent.model, "inherit")
+            self.assertEqual(agent.tools, ["terminal", "file_editor"])
             self.assertIn("OpenHands execution rules", agent.system_prompt)
         self.assertIsNone(self.plugin.hooks)
         self.assertIn("Copyright (c) 2026 Lauren Tan", (DIST / "LICENSE").read_text())
