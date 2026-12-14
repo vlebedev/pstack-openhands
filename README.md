@@ -58,7 +58,7 @@ Use `uv run tools/pstack.py run --background 'YOUR TASK'` from a configured work
 
 ## Scope
 
-Standalone SDK delegation and local fallback passed a small live task. On the tested Agent Canvas server the streaming-only provider rejected the worker request. The standalone helper addresses this in its own process only. Some upstream playbooks and guides still refer to Cursor-specific tools, paths and services. Local one-time scheduling is available. Recurring jobs and Cursor services remain outside this release. Live review testing used two calls to one model. Review bundled scripts before running them.
+Standalone SDK delegation and local fallback passed a small live task. On the tested Agent Canvas server the streaming-only provider rejected the worker request. The standalone helper addresses this in its own process only. Some upstream playbooks and guides still refer to Cursor-specific tools, paths and services. Local one-time scheduling is available. Recurring jobs and Cursor services remain outside this release. The standalone [Maximum Rigor panel](docs/maximum-rigor.md) passed a live synthetic review across OpenAI, Anthropic and Gemini. Review bundled scripts before running them.
 
 ## Rebuild or update
 

@@ -5,6 +5,7 @@
 """Exercise role routing and history boundaries without live provider calls."""
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -13,13 +14,55 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
 
-from openhands.sdk import Message, TextContent
+from openhands.sdk import LLM, LLMProfileStore, Message, TextContent
+from openhands.sdk.utils.cipher import Cipher
+from openhands.sdk.utils.pydantic_secrets import SecretDecryptionError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from adapter.history import transcript
 from adapter.presets import MAXIMUM_RIGOR, check_profile
 from adapter.roles import Roles, panel, probe_tools, state_dir
+from adapter.runtime import load_model
 from tools import pstack
+
+
+class ProfileTest(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.dict(os.environ, OH_SECRET_KEY=""))
+        self.enterContext(
+            patch("adapter.runtime.get_user_persistence_dir", return_value=self.root)
+        )
+        self.enterContext(
+            patch(
+                "openhands.sdk.llm.llm_profile_store._DEFAULT_PROFILE_DIR",
+                self.root / "profiles",
+            )
+        )
+        self.key_file = self.root / "agent-canvas" / "secret-key.txt"
+        self.key_file.parent.mkdir()
+        self.model = LLM(model="openai/gpt-4o", api_key="fixture-token")
+        LLMProfileStore(cipher=Cipher("fixture-key")).save(
+            "encrypted", self.model, include_secrets=True
+        )
+
+    def test_canvas_key_and_environment_override(self):
+        self.key_file.write_text("fixture-key\n")
+        self.assertEqual(load_model("encrypted").api_key, self.model.api_key)
+        os.environ["OH_SECRET_KEY"] = "wrong"
+        with self.assertRaises(SecretDecryptionError):
+            load_model("encrypted")
+        self.key_file.unlink()
+        os.environ["OH_SECRET_KEY"] = "fixture-key"
+        self.assertEqual(load_model("encrypted").api_key, self.model.api_key)
+
+    def test_missing_key_blocks_ciphertext_but_allows_plain_profiles(self):
+        with self.assertRaisesRegex(ValueError, "matching OpenHands"):
+            load_model("encrypted")
+        LLMProfileStore().save("plain", self.model, include_secrets=True)
+        self.assertEqual(load_model("plain").api_key, self.model.api_key)
+        self.key_file.write_text("fixture-key")
+        self.assertEqual(load_model("plain").api_key, self.model.api_key)
 
 
 class WorkspaceTest(unittest.TestCase):

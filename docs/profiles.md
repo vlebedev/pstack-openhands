@@ -9,6 +9,10 @@ pstack=(uv run tools/pstack.py --workspace /absolute/path/to/project)
 
 For task-specific workers and the three-provider review panel, see [Maximum Rigor](maximum-rigor.md).
 
+## Encrypted profiles
+
+The launcher uses the SDK to decrypt credentials in memory. It uses `OH_SECRET_KEY` when set, otherwise it looks for `agent-canvas/secret-key.txt` under the SDK persistence directory (normally `~/.openhands`). A missing or incorrect key blocks an encrypted profile API key before the provider call. If decryption fails, check that the launcher uses the same persistence directory and secret key as Canvas. Keep that key private. Plain SDK profiles still work without Canvas.
+
 ## Select roles manually
 
 Use profile names listed by setup. The primary handles the conversation and optional history analysis. With delegation enabled, poteto-agent uses the worker profile or inherits the primary. Other plugin delegates inherit the primary. The provider and reasoning settings come from the SDK profiles.
@@ -56,4 +60,4 @@ The plugin skills also work in an existing conversation without the launcher. In
 
 ## Verification
 
-Run `uv run --python 3.12 tests/test_roles.py` for offline tests. With one available SDK profile, the live fixture passed text and tool probes, delegated verification, two independent same-model reviews, recall and reflection. Distinct-model routing and a failed reviewer were exercised offline. Live cross-provider review remains unverified.
+Run `uv run --python 3.12 tests/test_roles.py` for offline tests. The original single-model fixture covered delegation, recall and reflection. The Maximum Rigor release check also exercised eight live text responses and seven finish-tool calls. All three panel reviewers independently identified the missing empty-input case in a synthetic Python function. Failed-seat isolation was tested offline. The panel check does not exercise a full delegated run across providers.

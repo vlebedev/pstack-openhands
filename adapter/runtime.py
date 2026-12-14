@@ -1,6 +1,10 @@
 """Local OpenHands SDK 1.69 support for pstack."""
 
+import os
+
 from openhands.sdk import LLM, Agent, AgentContext, LLMProfileStore, Tool
+from openhands.sdk.utils.cipher import FERNET_TOKEN_PREFIX, Cipher
+from openhands.sdk.utils.path import get_user_persistence_dir
 from openhands.tools.file_editor import FileEditorTool
 from openhands.tools.task import TaskToolSet
 from openhands.tools.task_tracker import TaskTrackerTool
@@ -17,7 +21,16 @@ class StreamingLLM(LLM):
 
 
 def load_model(profile: str) -> LLM:
-    llm = LLMProfileStore().load(profile)
+    key = os.environ.get("OH_SECRET_KEY", "").strip()
+    if not key:
+        path = get_user_persistence_dir() / "agent-canvas" / "secret-key.txt"
+        if path.is_file():
+            key = path.read_text().strip()
+    store = LLMProfileStore(cipher=Cipher(key) if key else None)
+    llm = store.load(profile, strict=True)
+    # Without a cipher the SDK passes encrypted tokens through as plain strings.
+    if llm.api_key and llm.api_key.get_secret_value().startswith(FERNET_TOKEN_PREFIX):
+        raise ValueError("Encrypted API key requires the matching OpenHands secret key")
     if llm.requires_streaming:
         llm = StreamingLLM.model_validate(llm.model_dump())
         if not llm.requires_streaming or not llm.stream:
