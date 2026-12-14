@@ -46,3 +46,13 @@ With an explicit task, the launcher maps poteto-agent to that profile and requir
 The separate panel sends the brief to Astra XHigh for correctness, Opus 5.5 XHigh for regressions and Neon XHigh for maintainability. Opus is reserved for this panel. Run the panel explicitly when the material can be shared with all three providers. Delegated tasks also send their prompts and accessed material to their assigned provider and may incur charges.
 
 Task routes are registered in the standalone process only. Installing the portable plugin alone does not change Agent Canvas routing. See [profiles and history](profiles.md) for local state, model probes and the manual configuration path.
+
+## Live feature check
+
+On 2026-12-14 the standalone launcher at `fe6fd98` passed a live test in a disposable Git repository. The task specified a Python function returning the range of an integer list or zero for an empty list. Only the implementation and test files could change.
+
+- With `run --delegate --task feature`, SDK session records confirmed Astra Medium orchestrated, Sol High implemented and Neon XHigh verified, in that order. Both task observations completed and the launcher exited successfully.
+- Neon inspected the diff and reran all five unit tests successfully. The diff stayed unchanged. A separate check compared the result with sorted endpoints for all 3,906 lists of length zero through five over the values −10³⁰, −3, 0, 2 and 10³⁰.
+- A separate `panel` invocation supplied only the requirements and verified diff. Astra, Opus and Neon approved with no material findings. The suggested all-identical input was covered by the additional check. Iterator support was outside the list contract. The tests passed again under Python 3.12.
+
+This exercise used explicit routing and a separately invoked panel. It did not test automatic task selection or Agent Canvas delegation.

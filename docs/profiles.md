@@ -60,4 +60,4 @@ The plugin skills also work in an existing conversation without the launcher. In
 
 ## Verification
 
-Run `uv run --python 3.12 tests/test_roles.py` for offline tests. The original single-model fixture covered delegation, recall and reflection. The Maximum Rigor release check also exercised eight live text responses and seven finish-tool calls. All three panel reviewers independently identified the missing empty-input case in a synthetic Python function. Failed-seat isolation was tested offline. The panel check does not exercise a full delegated run across providers.
+Run `uv run --python 3.12 tests/test_roles.py` for offline tests. The original single-model fixture covered delegation, recall and reflection. The Maximum Rigor release check also exercised eight live text responses and seven finish-tool calls. All three panel reviewers independently identified the missing empty-input case in a synthetic Python function. Failed-seat isolation was tested offline. A [separate live feature check](maximum-rigor.md#live-feature-check) exercised cross-provider delegation and review together.
