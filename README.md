@@ -2,6 +2,10 @@
 
 Independent OpenHands adapter for [Lauren Tan's pstack](https://github.com/cursor/plugins/tree/main/pstack). The plugin packages 60 skills and two agent definitions. It targets the OpenHands Python SDK. See [the plan](docs/plan.md) for milestones and decisions.
 
+## Agent Canvas
+
+[Install the plugin and configure Maximum Rigor in chat](docs/canvas.md). Select the native OpenHands agent and Astra Medium. Use `/pstack:setup-pstack` to enable the preset for your workspace, then `/poteto-mode` for routed work, verification and authorized reviews. The local MCP server requires `uv`. Workers have shell access and can incur provider charges.
+
 ## Try it locally
 
 From the repository root, run `uv run tests/test_plugin.py`. This uses OpenHands SDK 1.69.0 and exercises prompt injection without calling a model. To attach the skills to an existing SDK agent before creating a conversation, use the following code.
@@ -58,7 +62,7 @@ Use `uv run tools/pstack.py run --background 'YOUR TASK'` from a configured work
 
 ## Scope
 
-Standalone SDK delegation and local fallback passed a small live task. On the tested Agent Canvas server the streaming-only provider rejected the worker request. The standalone helper addresses this in its own process only. Some upstream playbooks and guides still refer to Cursor-specific tools, paths and services. Local one-time scheduling is available. Recurring jobs and Cursor services remain outside this release. The standalone [Maximum Rigor panel](docs/maximum-rigor.md) passed a live synthetic review across OpenAI, Anthropic and Gemini. Review bundled scripts before running them.
+Standalone SDK delegation and local fallback passed a small live task. The built-in SDK task tool can fail with streaming-only providers. The Canvas integration uses separate SDK workers through MCP. Some upstream playbooks and guides still refer to Cursor-specific tools, paths and services. Local one-time scheduling is available. Recurring jobs and Cursor services remain outside this release. The standalone [Maximum Rigor panel](docs/maximum-rigor.md) passed a live synthetic review across OpenAI, Anthropic and Gemini. Review bundled scripts before running them.
 
 ## Rebuild or update
 

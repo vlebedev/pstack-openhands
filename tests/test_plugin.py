@@ -55,6 +55,8 @@ class PluginTest(unittest.TestCase):
         self.assertEqual(names, ["poteto-mode"])
         self.assertIn("OpenHands execution rules", text.text)
         self.assertIn("## Playbooks", text.text)
+        for tool in ("pstack_setup", "pstack_worker", "pstack_panel"):
+            self.assertIn(tool, text.text)
         self.assertNotIn("run_in_background: true", text.text)
         self.assertNotIn("external actions (team chat", text.text)
         self.assertNotIn("claude-opus-", text.text)

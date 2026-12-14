@@ -29,6 +29,12 @@ Increment 4.1 complete locally. The [Maximum Rigor preset](maximum-rigor.md) use
 
 Increment 5 complete locally. The [job guide](jobs.md) covers background launcher processes, status, pause, SDK resumption and opt-in one-time scheduling. An isolated local HTTP fixture exercised the real SDK and subprocesses. All 28 tests passed. No real project jobs or recurring services were enabled. Timers require a surviving local process. Sessions created before job metadata was added are recall-only. All five planned increments are complete locally. See README.md for commands and limitations. After a context reset, inspect git status and rerun the acceptance checks before continuing. Keep changes local until publication is requested.
 
-## Release candidate 0.1.0
+## Release 0.1.0
 
-The standalone launcher now loads Canvas-encrypted profile keys through the SDK. On 2026-12-14 all eight Maximum Rigor text probes and all seven agent tool probes passed. The live panel returned three distinct model IDs and all reviewers caught the synthetic empty-input bug. No project files were supplied to the panel. All 30 offline tests passed, as did Ruff, actionlint and the 629-file generation check. The [live feature run](maximum-rigor.md#live-feature-check) passed delegation, independent verification and a separate three-provider review. Hosted CI and publication remain pending. Keep publication opt-in.
+The standalone launcher now loads Canvas-encrypted profile keys through the SDK. On 2026-12-14 all eight Maximum Rigor text probes and all seven agent tool probes passed. The live panel returned three distinct model IDs and all reviewers caught the synthetic empty-input bug. No project files were supplied to the panel. All 30 offline tests passed, as did Ruff, actionlint and the 629-file generation check. The [live feature run](maximum-rigor.md#live-feature-check) passed delegation, independent verification and a separate three-provider review. Hosted CI passed and v0.1.0 was published.
+
+## 0.1.1 Agent Canvas
+
+The generated [Canvas integration](canvas.md) adds local stdio MCP tools for workspace setup, routed SDK workers and the review panel. Keep the parent conversation and primary model under user control. The child uses SDK 1.69.0's resolved MCP flag to prevent recursion. Recheck this internal API on SDK upgrades. Programmatic CLI task registration remains separate. The upstream pin stays at 0.15.51.
+
+For future changes run `uv run --python 3.12 tests/test_canvas.py` alongside the existing acceptance checks. Test through a fresh native OpenHands conversation in a disposable workspace. Inspect tool observations for the actual models, terminal results and individual reviewer verdicts. Keep logs and profile state outside Git.

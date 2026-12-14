@@ -1,6 +1,6 @@
 # Maximum Rigor
 
-The standalone launcher keeps GPT-6.3 Astra Medium in charge. With delegation enabled, the orchestrator selects an SDK worker type for each part of the task. Each type has a fixed profile. Give the launcher an explicit task when you want to pin the worker yourself.
+For the [Agent Canvas integration](canvas.md), select the primary in the OpenHands model picker. The standalone launcher keeps GPT-6.3 Astra Medium in charge. With delegation enabled, the orchestrator selects an SDK worker type for each part of the task. Each type has a fixed profile. Give the launcher an explicit task when you want to pin the worker yourself.
 
 ## Configure a workspace
 
@@ -45,7 +45,7 @@ With an explicit task, the launcher maps poteto-agent to that profile and requir
 
 The separate panel sends the brief to Astra XHigh for correctness, Opus 5.5 XHigh for regressions and Neon XHigh for maintainability. Opus is reserved for this panel. Run the panel explicitly when the material can be shared with all three providers. Delegated tasks also send their prompts and accessed material to their assigned provider and may incur charges.
 
-Task routes are registered in the standalone process only. Installing the portable plugin alone does not change Agent Canvas routing. See [profiles and history](profiles.md) for local state, model probes and the manual configuration path.
+The standalone launcher registers typed tasks in its own process. Agent Canvas uses the same preset through the plugin’s MCP tools. See [profiles and history](profiles.md) for local state, model probes and the manual configuration path.
 
 ## Live feature check
 

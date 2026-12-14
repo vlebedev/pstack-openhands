@@ -12,11 +12,11 @@ from pathlib import Path
 from uuid import UUID
 
 from openhands.sdk import (
-    Conversation,
     LLMProfileStore,
     agent_definition_to_factory,
     register_agent,
 )
+from openhands.sdk.conversation.impl.local_conversation import LocalConversation
 from openhands.sdk.plugin import Plugin, PluginSource
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -189,7 +189,9 @@ def run(workspace, roles, record, folder):
     )
     directory = state_dir(workspace)
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-    conv = Conversation(
+    conv = LocalConversation(
+        # CLI workers already have their own routes. Keep MCP tools out of this path.
+        _mcp_config_from_parent=True,
         agent=agent,
         workspace=workspace,
         plugins=[PluginSource(source=str(PLUGIN))],

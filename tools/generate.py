@@ -77,6 +77,7 @@ def adapt(path, rules, *, agent=False):
         triggers = [f"/pstack:{command}"]
         if name == "poteto-mode":
             triggers.append("/poteto-mode")
+            rules += (ADAPTER / "canvas.md").read_text()
             body = replace_section(
                 body,
                 '**Use `subagent_type: "poteto-agent"`',
@@ -125,6 +126,12 @@ def build(src, dest, pin):
     agents = dest / "dev.openhands/agents"
     shutil.copytree(src / "agents", agents)
     rules = (ADAPTER / "openhands.md").read_text()
+    shutil.copyfile(ADAPTER / "mcp.json", dest / "mcp.json")
+    bridge = dest / "dev.openhands"
+    shutil.copyfile(ADAPTER / "canvas.py", bridge / "canvas.py")
+    (bridge / "adapter").mkdir()
+    for module in ("runtime.py", "roles.py", "presets.py"):
+        shutil.copyfile(ADAPTER / module, bridge / "adapter" / module)
     worker = dest / "skills/poteto-mode/worker.md"
     worker.write_text(
         rules
